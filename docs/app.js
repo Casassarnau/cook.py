@@ -15,7 +15,8 @@ function recipeApp() {
     recipeOven(),
     recipeInstructions(),
     recipeCookMode(),
-    recipeSharing(), {
+    recipeSharing(),
+    recipeStats(), {
       async init() {
         this.basePath =
           location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? '' : '/cook.py';
@@ -34,6 +35,7 @@ function recipeApp() {
           this.loadTranslations(),
           this.loadEmojis(),
           this.loadIndex(),
+          this.loadRecipeStats(),
         ]);
 
         if (this.filterCategory && !this.categories.includes(this.filterCategory)) {

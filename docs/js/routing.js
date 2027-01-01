@@ -75,6 +75,7 @@ function recipeRouting() {
         if (recipeName) {
           const needsFetch = this.getActiveRecipeSlug() !== recipeName;
           if (needsFetch) {
+            this.teardownVoteWidget();
             this.routePending = true;
             document.documentElement.classList.add('route-pending');
           }
@@ -99,6 +100,7 @@ function recipeRouting() {
             if (needsFetch) {
               this.resetPortionDefaults();
               this.loadRecipePreferences(recipeName);
+              this.loadVoteStateForCurrent();
             }
 
             if (variantKey) {
@@ -144,6 +146,7 @@ function recipeRouting() {
           this.finishRoutePending();
         }
       } else {
+        this.teardownVoteWidget();
         this.selectedRecipe = null;
         this.thermomixAvailable = false;
         this.thermomixEnabled = false;
