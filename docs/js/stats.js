@@ -117,8 +117,7 @@ function recipeStats() {
       return parsed &&
         typeof parsed === 'object' &&
         !Array.isArray(parsed) ?
-        parsed :
-        {};
+        parsed : {};
     },
 
 
@@ -609,6 +608,7 @@ function recipeStats() {
             const res = await fetch(
               `${API_BASE}/api/vote`, {
                 method: 'POST',
+                keepalive: true,
                 headers: {
                   'Content-Type': 'application/json',
                 },
@@ -879,12 +879,10 @@ function recipeStats() {
               appearance: 'interaction-only',
 
               theme: this.darkMode ?
-                'dark' :
-                'light',
+                'dark' : 'light',
 
               language: this.lang === 'cat' ?
-                'ca' :
-                (this.lang || 'en'),
+                'ca' : (this.lang || 'en'),
 
               callback: token => {
                 if (!this._acceptTurnstile || !token) {
