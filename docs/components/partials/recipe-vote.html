@@ -131,7 +131,7 @@
             :aria-label="starLabel(star)"
             :disabled="votePending"
             :tabindex="starTabIndex(star)"
-            @click="rateRecipe(star)"
+            @click="rateRecipe(star); ratingModalOpen = false"
             @keydown="onStarKeydown($event, star)"
             @mouseenter="previewStar(star)"
             class="w-12 h-12 sm:w-14 sm:h-14
@@ -222,10 +222,6 @@
         ></p>
 
       </div>
-
-
-    <!-- TURNSTILE -->
-      <div id="vote-turnstile"></div>
 
     </div>
 
