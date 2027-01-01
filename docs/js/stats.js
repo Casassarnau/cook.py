@@ -757,6 +757,27 @@ function recipeStats() {
     // TURNSTILE
     // --------------------------------------------------
 
+    ensureTurnstileContainer() {
+      let el = document.getElementById('vote-turnstile');
+
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'vote-turnstile';
+
+        // Keep it outside the modal so closing the modal
+        // doesn't remove the Turnstile container.
+        el.style.position = 'fixed';
+        el.style.bottom = '0';
+        el.style.left = '0';
+        el.style.zIndex = '-1';
+
+        document.body.appendChild(el);
+      }
+
+      return el;
+    },
+
+
     ensureTurnstileApi() {
       if (window.turnstile) {
         return Promise.resolve();
@@ -834,77 +855,46 @@ function recipeStats() {
             this._turnstileWait = null;
           }
 
-          if (ok) {
-            resolve(value);
-          } else {
-            reject(value);
-          }
+          if (ok) resolve(value);
+          else reject(value);
         };
 
         const timer = setTimeout(() => {
-          finish(
-            false,
-            this.turnstileError('timeout')
-          );
+          finish(false, this.turnstileError('timeout'));
         }, 120000);
 
         this._turnstileWait = {
-          finish,
+          finish
         };
 
         this.ensureTurnstileApi()
           .then(() => {
             if (settled) return;
 
-            const el = document.getElementById(
-              'vote-turnstile'
-            );
-
-            if (!el || !window.turnstile) {
-              finish(
-                false,
-                this.turnstileError('missing')
-              );
-
-              return;
-            }
+            const el = this.ensureTurnstileContainer();
 
             const callbacks = {
               sitekey: TURNSTILE_SITE_KEY,
-
               action: 'vote',
-
               execution: 'execute',
-
               appearance: 'interaction-only',
-
-              theme: this.darkMode ?
-                'dark' : 'light',
-
+              theme: this.darkMode ? 'dark' : 'light',
               language: this.lang === 'cat' ?
-                'ca' : (this.lang || 'en'),
+                'ca' :
+                (this.lang || 'en'),
 
               callback: token => {
-                if (!this._acceptTurnstile || !token) {
-                  return;
-                }
+                if (!token || !this._acceptTurnstile) return;
 
                 this._acceptTurnstile = false;
-
                 finish(true, token);
               },
 
               'error-callback': () => {
-                if (!this._acceptTurnstile) {
-                  return true;
-                }
+                if (!this._acceptTurnstile) return true;
 
                 this._acceptTurnstile = false;
-
-                finish(
-                  false,
-                  this.turnstileError('error')
-                );
+                finish(false, this.turnstileError('error'));
 
                 return true;
               },
@@ -913,38 +903,28 @@ function recipeStats() {
                 if (!this._acceptTurnstile) return;
 
                 this._acceptTurnstile = false;
-
-                finish(
-                  false,
-                  this.turnstileError('expired')
-                );
+                finish(false, this.turnstileError('expired'));
               },
 
               'timeout-callback': () => {
                 if (!this._acceptTurnstile) return;
 
                 this._acceptTurnstile = false;
-
-                finish(
-                  false,
-                  this.turnstileError('timeout')
-                );
+                finish(false, this.turnstileError('timeout'));
               },
             };
 
+            // Always create the widget using the persistent container.
             if (this.turnstileWidgetId == null) {
-              this.turnstileWidgetId =
-                window.turnstile.render(
-                  el,
-                  callbacks
-                );
+              this.turnstileWidgetId = window.turnstile.render(
+                el,
+                callbacks
+              );
             }
 
             this._acceptTurnstile = true;
 
-            window.turnstile.execute(
-              this.turnstileWidgetId
-            );
+            window.turnstile.execute(this.turnstileWidgetId);
           })
           .catch(err => {
             finish(
@@ -969,16 +949,12 @@ function recipeStats() {
       this._acceptTurnstile = false;
 
       try {
-        window.turnstile.reset(
-          this.turnstileWidgetId
-        );
+        window.turnstile.reset(this.turnstileWidgetId);
       } catch (err) {
-        console.warn(
-          'Could not reset verification',
-          err
-        );
+        console.warn('Could not reset verification', err);
       }
     },
+
 
 
     // --------------------------------------------------
