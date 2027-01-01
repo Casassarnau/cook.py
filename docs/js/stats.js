@@ -77,8 +77,7 @@ function recipeStats() {
       const parsed = this.readStorageJson(MY_VOTES_KEY, {});
 
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ?
-        parsed :
-        {};
+        parsed : {};
     },
 
     readStatsCache() {
@@ -192,20 +191,17 @@ function recipeStats() {
 
     // Only show recipes that have actual ratings.
     recipeHasStats(path) {
-      return this.recipeRatingCount(path) > 0;
+      return true;
     },
 
     formatAverage(value) {
       const number = Number(value);
 
-      if (!Number.isFinite(number)) return '';
+      if (!Number.isFinite(number)) return '0.0';
 
-      const rounded = Math.round(number * 10) / 10;
-
-      return Number.isInteger(rounded) ?
-        String(rounded) :
-        rounded.toFixed(1);
+      return (Math.round(number * 10) / 10).toFixed(1);
     },
+
 
     fillTemplate(text, vars) {
       return Object.entries(vars).reduce(
@@ -218,8 +214,6 @@ function recipeStats() {
     recipeStatsLabel(path) {
       const ratings = this.recipeRatingCount(path);
 
-      if (ratings <= 0) return '';
-
       const key = ratings === 1 ?
         'vote_average_one' :
         'vote_average_other';
@@ -231,6 +225,7 @@ function recipeStats() {
         n: ratings,
       });
     },
+
 
     starLabel(star) {
       return this.fillTemplate(this.t('vote_star'), {
@@ -350,15 +345,13 @@ function recipeStats() {
       const sent = {
         made: !!desired.made,
         rating: desired.made ?
-          this.normalizeRating(desired.rating) :
-          null,
+          this.normalizeRating(desired.rating) : null,
       };
 
       const previous = {
         made: !!this.committedVote?.made,
         rating: this.committedVote?.made ?
-          this.normalizeRating(this.committedVote.rating) :
-          null,
+          this.normalizeRating(this.committedVote.rating) : null,
       };
 
       if (
@@ -648,8 +641,7 @@ function recipeStats() {
             appearance: 'interaction-only',
             theme: this.darkMode ? 'dark' : 'light',
             language: this.lang === 'cat' ?
-              'ca' :
-              (this.lang || 'en'),
+              'ca' : (this.lang || 'en'),
 
             callback: (token) => {
               if (!this._acceptTurnstile || !token) return;

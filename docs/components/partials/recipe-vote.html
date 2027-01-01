@@ -4,11 +4,9 @@
 
   <button type="button" @click="ratingModalOpen = true" class="flex flex-wrap items-center gap-x-3 gap-y-2 text-left rounded-xl cursor-pointer transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400" :aria-label="t('vote_your_rating')"
 
-          <!-- Community rating -->
-    <span
-      x-show="recipeHasStats(activeRecipePath)"
-      class="inline-flex items-center gap-1.5"
-    >
+          <!-- Community rating: always visible -->
+
+    <span class="inline-flex items-center gap-1.5">
 
       <svg
         viewBox="0 0 20 20"
@@ -31,15 +29,16 @@
 
     </span>
 
-  <!-- Personal rating -->
+<!-- Personal rating -->
+
     <span
       class="text-sm font-medium"
       :class="darkMode ? 'text-orange-300' : 'text-indigo-600'"
     >
 
-      <template x-if="voteRating > 0">
+      <template x-if="voteRating !== null && voteRating > 0">
         <span>
-          ⭐
+          ·
           <span x-text="t('vote_your_rating')"></span>:
           <span x-text="voteRating + '/5'"></span>
           ·
@@ -47,11 +46,10 @@
         </span>
       </template>
 
-      <template x-if="voteRating === 0">
+      <template x-if="voteRating === null || voteRating === 0">
         <span>
-          ☆
-          <span x-text="t('vote_your_rating')"></span>
-          →
+          ·
+          <span x-text="t('vote_select_rating')"></span>
         </span>
       </template>
 
