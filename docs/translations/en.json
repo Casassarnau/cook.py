@@ -75,6 +75,11 @@
   "vote_edit_rating": "Edit",
   "vote_close": "Close",
   "vote_rating_saved": "Your rating has been saved successfully",
+  "stats_views_tooltip": "Recipe views",
+  "stats_views_aria": "{n} views",
+  "stats_made_tooltip": "Times cooked",
+  "stats_made_aria": "{n} times cooked",
+  "stats_cooked_badge": "Cooked",
   "ingredients": {
     "_": "Ingredients",
     "almond": "almond",

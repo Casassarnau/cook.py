@@ -75,6 +75,11 @@
   "vote_edit_rating": "Editar",
   "vote_close": "Cerrar",
   "vote_rating_saved": "Tu valoración se ha guardado correctamente",
+  "stats_views_tooltip": "Visitas de la receta",
+  "stats_views_aria": "{n} visitas",
+  "stats_made_tooltip": "Veces cocinada",
+  "stats_made_aria": "{n} veces cocinada",
+  "stats_cooked_badge": "Cocinado",
   "ingredients": {
     "_": "Ingredientes",
     "almond": "almendra",

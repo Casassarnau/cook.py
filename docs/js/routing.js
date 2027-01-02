@@ -101,6 +101,7 @@ function recipeRouting() {
               this.resetPortionDefaults();
               this.loadRecipePreferences(recipeName);
               this.loadVoteStateForCurrent();
+              this.recordRecipeView(`recipes/${recipeName}.json`);
             }
 
             if (variantKey) {
@@ -128,6 +129,7 @@ function recipeRouting() {
             }
 
             if (cookParam === '1') {
+              this.recordRecipeMade(`recipes/${recipeName}.json`);
               this.cookMode = true;
               document.body.classList.add('overflow-hidden');
               const parsedStep = parseInt(stepParam, 10);

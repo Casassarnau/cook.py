@@ -75,6 +75,11 @@
   "vote_edit_rating": "Ändra",
   "vote_close": "Stäng",
   "vote_rating_saved": "Ditt betyg har sparats",
+  "stats_views_tooltip": "Receptvisningar",
+  "stats_views_aria": "{n} visningar",
+  "stats_made_tooltip": "Gånger lagad",
+  "stats_made_aria": "{n} gånger lagad",
+  "stats_cooked_badge": "Lagad",
   "ingredients": {
     "_": "Ingredienser",
     "almond": "mandel",

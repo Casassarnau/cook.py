@@ -191,6 +191,7 @@ function recipeCookMode() {
     enterCookMode() {
       const recipeName = this.getRecipeName();
       if (!recipeName || this.cookStepCount() === 0) return;
+      this.recordRecipeMade(`recipes/${recipeName}.json`);
       this.cookStepIndex = this.loadCookStepIndex(recipeName);
       this.clampCookStepIndex();
       this.resetCookSwipe();

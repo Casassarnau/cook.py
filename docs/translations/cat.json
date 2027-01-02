@@ -75,6 +75,11 @@
   "vote_edit_rating": "Edita",
   "vote_close": "Tanca",
   "vote_rating_saved": "La teva valoració s'ha desat correctament",
+  "stats_views_tooltip": "Visites de la recepta",
+  "stats_views_aria": "{n} visites",
+  "stats_made_tooltip": "Vegades cuinada",
+  "stats_made_aria": "{n} vegades cuinada",
+  "stats_cooked_badge": "Cuinat",
   "ingredients": {
     "_": "Ingredients",
     "almond": "ametlla",
