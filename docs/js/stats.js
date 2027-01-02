@@ -79,6 +79,95 @@ function recipeStats() {
       this.processVoteQueue();
     },
 
+    hasUnsyncedEvents() {
+      return (
+        (Array.isArray(this.viewQueue) && this.viewQueue.length > 0) ||
+        (Array.isArray(this.madeQueue) && this.madeQueue.length > 0)
+      );
+    },
+
+    flushEventsOnExit() {
+      if (!this.hasUnsyncedEvents() || this.syncInFlight) return;
+
+      const clientId = this.voteClientId || this.ensureVoteClientId();
+      const viewsBatch = this.viewQueue.slice(0, MAX_SYNC_BATCH_SIZE);
+      const madesBatch = this.madeQueue.slice(0, MAX_SYNC_BATCH_SIZE);
+
+      if (viewsBatch.length === 0 && madesBatch.length === 0) return;
+
+      const payload = JSON.stringify({
+        action: 'sync',
+        clientId,
+        views: viewsBatch.map(({
+          eventId,
+          recipeId
+        }) => ({
+          eventId,
+          recipeId
+        })),
+        mades: madesBatch.map(({
+          eventId,
+          recipeId
+        }) => ({
+          eventId,
+          recipeId
+        })),
+      });
+
+      // keepalive stays under browser ~64 KiB body limit; skip if oversized.
+      if (new Blob([payload]).size > 60000) return;
+
+      this.syncInFlight = true;
+
+      fetch(`${API_BASE}/api/sync`, {
+          method: 'POST',
+          keepalive: true,
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: payload,
+        })
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+          if (!data || data.success !== true || !this.isStatsMap(data.stats)) return;
+
+          if (viewsBatch.length > 0) {
+            const sentIds = new Set(viewsBatch.map(x => x.eventId));
+            this.viewQueue = this.viewQueue.filter(x => !sentIds.has(x.eventId));
+            this.writeStorage(VIEW_QUEUE_KEY, JSON.stringify(this.viewQueue));
+          }
+
+          if (madesBatch.length > 0) {
+            const sentIds = new Set(madesBatch.map(x => x.eventId));
+            this.madeQueue = this.madeQueue.filter(x => !sentIds.has(x.eventId));
+            this.writeStorage(MADE_QUEUE_KEY, JSON.stringify(this.madeQueue));
+          }
+
+          this.recipeStatsMap = data.stats;
+          this.writeStatsCache(data.stats, Date.now());
+        })
+        .catch(() => {
+          // Leave queues intact in localStorage so the next load retries.
+        })
+        .finally(() => {
+          this.syncInFlight = false;
+        });
+    },
+
+    bindExitSyncListeners() {
+      if (this._exitSyncBound) return;
+      this._exitSyncBound = true;
+
+      const onExit = () => {
+        this.flushEventsOnExit();
+      };
+
+      window.addEventListener('pagehide', onExit);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') onExit();
+      });
+    },
+
     async syncStatsAndEvents() {
       if (this.syncInFlight) return;
       this.syncInFlight = true;
